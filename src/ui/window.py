@@ -43,6 +43,8 @@ class UIWindow(QDialog):
 
     self.progress_screen = UIProgress()
 
+    self.progress_screen.canceled.connect(self.on_canceled)
+
     job_widget = QWidget()
     job_widget.setLayout(self.progress_screen)
     self.stacked_layout.addWidget(job_widget)
@@ -56,6 +58,17 @@ class UIWindow(QDialog):
     self.stacked_layout.setCurrentIndex(0)
     self.setLayout(main_layout)
   
+  def on_canceled(self):
+    if self.worker:
+      print("stop worker")
+      self.worker.stop()
+
+    # if self.thread:
+    # #   print("stop thread")
+    #   self.thread.terminate()
+    #   self.thread.wait()
+
+    # self.stacked_layout.setCurrentIndex(0)
 
   def on_restart_form(self):
     print("on_restart_form")

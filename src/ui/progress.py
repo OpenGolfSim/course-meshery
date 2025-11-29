@@ -20,6 +20,8 @@ from PySide6.QtCore import (QObject, Signal, Slot, Qt, QThread)
 from PySide6.QtGui import QPixmap
 
 class UIProgress(QVBoxLayout):
+  canceled = Signal()
+
   def __init__(self, parent=None):
     super(UIProgress, self).__init__(parent)
 
@@ -61,9 +63,7 @@ class UIProgress(QVBoxLayout):
     self.addWidget(self.cancel_button)    
 
   def cancel_work(self):
-    if self.worker:
-      self.worker.stop()
-    self.switch_layout(0)
+    self.canceled.emit()
 
   def setup_progress(self, steps = 0):
     self.progress_bar.setMaximum(steps)
@@ -75,9 +75,12 @@ class UIProgress(QVBoxLayout):
 
   def on_finished(self, result):
     # handle result (None if cancelled)
-    self.debug_log("Export completed successfully!")
-    self.progress_bar.setValue(0)
-    print("Finished!, result:", result)
+    if result == 0:
+      self.debug_log("Export completed successfully!")
+      self.progress_bar.setValue(0)
+      print("Finished!, result:", result)
+    else:
+      self.debug_log("Export failed")
 
   def debug_log(self, message):
     print(message)

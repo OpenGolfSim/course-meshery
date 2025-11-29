@@ -77,16 +77,28 @@ git clone https://github.com/OpenGolfSim/meshery-tool.git
 cd meshery-tool
 ```
 
-Setup a python virtual environment:
+We use pyenv to manage local builds.
 
 ```bash
-python3 -m venv venv
+pyenv virtualenv 3.13.9 mesh_venv
+```
+
+Set the virtual env (do this each time you open a new shell window)
+
+```bash
+pyenv shell mesh_venv
 ```
 
 Then install the required dependencies:
 
 ```bash
-./venv/bin/pip install -r requirements.txt
+pip install -r requirements.txt
+```
+
+Then you can run with:
+
+```bash
+python src/meshery.py
 ```
 
 #### Building Distributable Apps
@@ -98,6 +110,7 @@ To build:
 ```bash
 pyinstaller meshery.spec
 ```
+
 
 #### App Icons
 

@@ -49,6 +49,8 @@ class MeshWorker(QObject):
 
       layer_index = 0
       for layer in self.svg_info['layers']:
+        if self._running == False:
+          raise Exception("Canceled")
         num_points = max(int(layer['path'].length()) * 20, 100)
         num_points = min(num_points, 10000)
         poly = path_to_polygon(layer['path'], num_points)
@@ -59,7 +61,7 @@ class MeshWorker(QObject):
           self.debug_log.emit(f"Unable to determine surface type based on assigned fill color! ({layer["attr"]})")
           return None
         
-        self.debug_log.emit(f"Processing surface: {surface}, {num_points} points")
+        self.debug_log.emit(f"Processing surface: {surface}, {num_points} points")          
 
         layers.append({
           "index": layer_index,
@@ -69,8 +71,8 @@ class MeshWorker(QObject):
           "surface": surface,
           "color": color
         })
-
         layer_index += 1
+
         # self.progress.emit(layer_index)
         # time.sleep(1)   # blocking work simulated
 
@@ -92,6 +94,8 @@ class MeshWorker(QObject):
       layers_completed = 0
       
       for layer in layers:
+        if self._running == False:
+          raise Exception("Canceled")
         if layer['polygon'].is_empty:
           self.debug_log.emit(f"  Skipping empty polygon for {layer['surface']}")
           continue
@@ -107,18 +111,26 @@ class MeshWorker(QObject):
           interior_spacing = 0.5
         if layer['surface'] == "river":
           interior_spacing = 0.2
+        # if layer['surface'] == "rough":
+        #   interior_spacing = 1.0
+        #   boundary_spacing = 0.75
 
         self.debug_log.emit(f"Generating {layer['label']} polygons with spacing {interior_spacing}")
         vertices, faces = triangulate_polygon(layer['polygon'], boundary_spacing, interior_spacing)
-
+        if self._running == False:
+          raise Exception("Canceled")
         if vertices.shape[0] == 0 or faces.shape[0] == 0:
           self.debug_log.emit(f"  Skipping empty shape for {layer['surface']}")
           continue
 
         # conform meshes to heightmap
         self.debug_log.emit(f"Conforming {layer['label']} polygon to heightmap")
+        
+        # keep lake surfaces flat
+        # if layer['surface'] != "water":
         vertices = map_mesh_to_heightmap(vertices, terrain_data["data"], self.svg_info["width"], self.svg_info["height"], max_world_height)
-
+        if self._running == False:
+          raise Exception("Canceled")
         face_colors = np.tile(hex_to_rgba(layer["color"]), (faces.shape[0], 1))
         mesh = trimesh.Trimesh(vertices=vertices, faces=faces, face_colors=face_colors)
 
@@ -138,14 +150,15 @@ class MeshWorker(QObject):
       # # self.debug_log.emit(f"Exporting OBJ files to output folder: {self.output_path}")      
       # # lib.export.export_individual_obj_files(allMeshes, layers, self.output_path)
       
-      self.finished.emit(result)
+      self.finished.emit(0)
     except Exception as e:
-      self.finished.emit(None)
+      self.finished.emit(1)
       self.error.emit(str(e))
 
   def stop(self):
       # Called from main thread to request cancellation
       self._running = False
+
 
 
 
@@ -223,6 +236,7 @@ def parse_layers(svg_file):
       if (surface == None or color == None):
         debug_log(f"Unable to determine surface type based on assigned fill color! ({attr})", True)
         return None
+
       print(f"Processing surface: {surface}, {num_points} points")
 
       layers.append({

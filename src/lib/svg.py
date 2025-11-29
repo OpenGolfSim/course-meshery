@@ -12,6 +12,8 @@ def subtract_higher_layers(layers):
   union_above = None
   for layer in sorted_layers:
     poly = layer['polygon']
+    # if layer['surface'] == 'lake_surface':
+    #   continue
     if union_above:
       poly = poly.difference(union_above)
     if poly.is_empty:

@@ -2,7 +2,7 @@ import re
 
 def match_surface(attr, surfaceColorMap):
     styleAttr = attr.get('style', None)
-    colorPattern = r"fill:#([0-9a-f]+);"
+    colorPattern = r"fill:#([0-9a-f]+)"
     match_obj = re.search(colorPattern, styleAttr, re.IGNORECASE)
     surface = None
     matchedColor = None
