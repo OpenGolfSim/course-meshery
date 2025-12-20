@@ -1,3 +1,20 @@
+
+
+# ⚠️ IMPORTANT ⚠️
+
+You probably want the shiny new version of Meshery:
+
+https://github.com/OpenGolfSim/course-meshery-tool/releases
+
+> [!IMPORTANT]
+> This repo has been deprecated. Please use/refer to the new tool. This repo is only here for future reference.
+
+--- 
+
+<br />
+
+--- 
+
 Meshery is a tool that generates base course meshes from an SVG file and raw height map.
 
 <img src="images/Meshery.iconset/icon_128x128@2x.png" width="128" height="128" />
